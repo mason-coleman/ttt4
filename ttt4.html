@@ -1,0 +1,219 @@
+<html>
+<head>
+<title>Tic Tac Toe 4</title>
+
+<style type="text/css">
+
+body{
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1{
+    font-size: 50px;
+    color: #5142a5;
+    margin-bottom: 10px;
+}
+
+#turn{
+    border: 3px solid black;
+    width: 300px;
+    margin: 10px auto;
+    padding: 10px;
+    font-size: 24px;
+}
+
+#boxes{
+    width: 400px;
+    margin: 20px auto;
+}
+
+.box{
+    width: 120px;
+    height: 120px;
+    border: 2px solid black;
+    display: inline-block;
+    margin: 2px;
+    font-size: 80px;
+    line-height: 120px;
+    vertical-align: top;
+}
+
+.box:hover {background-color: #5142a5; color: #fff;}
+
+
+#winner{
+    border: 3px solid black;
+    width: 300px;
+    margin: 20px auto;
+    padding: 10px;
+    font-size: 24px;
+}
+
+</style>
+</head>
+<body>
+
+<h1>Speed Tic Tac Toe</h1>
+
+<div id="turn">
+</div>
+
+<div id="boxes">
+
+<script>
+const NUM_BOXES = 9;
+for (i=0; i<NUM_BOXES; i++)
+{
+    id = "box"+i;
+    document.write( "<div class='box' id='" + id + "'></div>" );
+}
+</script>
+
+</div>
+
+<div id="winner">
+</div>
+
+<!--when the button is clicked-->
+<button onclick="beginGame()">Begin Game</button>
+
+<script>
+let currentPlayer;
+//so we know when game is over
+let game_going = false;
+
+
+function beginGame()
+{
+    // reset board (set all boxes to empty)
+    for (let i = 0; i < 9; i++)
+    {
+        document.getElementById("box"+i).innerHTML = "";
+    }
+
+    document.getElementById("winner").innerHTML = "No Winner Yet";
+
+    // generate random number and set to either X or O
+    if (Math.random() < 0.5) {
+        currentPlayer = "X";
+    } else {
+        currentPlayer = "O";
+    }
+
+    // Update
+    document.getElementById("turn").innerHTML = currentPlayer + "'s Turn";
+
+    //set game to going
+    game_going = true;
+}
+
+function boxClicked()
+{
+    //if game isn't going, return
+    if (!game_going) return;
+
+    let box = this;
+    let boxNumber = box.id.replace("box","");
+
+    // If something is already in box, return
+    if (box.innerHTML !== "") return;
+
+    //place the current player's symbol
+    box.innerHTML = currentPlayer;
+
+    // Switch player
+    //if game is going
+    //if current player X, new is O. If not X
+    if (game_going){
+        if (currentPlayer === "X") {
+            currentPlayer = "O";
+        } else {
+            currentPlayer = "X";
+        }
+    }
+
+    // Update
+    document.getElementById("turn").innerHTML = currentPlayer + "'s Turn";    
+    
+    //check game state
+    GameState();
+}
+
+// loop through
+for (let i = 0; i < 9; i++)
+{
+    //assign event handler to box
+    document.getElementById("box"+i).onclick = boxClicked;
+}
+
+function GameState()
+{
+    let moves = [];
+
+    // build an array of moves made with for each loop
+    document.querySelectorAll(".box").forEach(function(box)
+    {
+        if (box.innerHTML === "")
+            //add empty symbol
+            moves.push("-");
+        else
+            //add symbol
+            moves.push(box.innerHTML);
+    });
+
+    //win conditions
+    let winConditions = [
+        //horizontal wins
+        moves[0] + moves[1] + moves[2], 
+        moves[3] + moves[4] + moves[5],
+        moves[6] + moves[7] + moves[8], 
+
+        //vertical wins
+        moves[0] + moves[3] + moves[6], 
+        moves[1] + moves[4] + moves[7], 
+        moves[2] + moves[5] + moves[8], 
+
+        //diagonal wins
+        moves[0] + moves[4] + moves[8],
+        moves[2] + moves[4] + moves[6] 
+    ];
+
+    //loop through win conditions and look for wins
+    for (let combo of winConditions)
+    {
+        if (combo === "XXX" || combo === "OOO")
+        {
+            document.getElementById("winner").innerHTML =
+                combo[0] + " Wins!";
+
+            gameActive = false;
+            return;
+        }
+    }
+    
+    //check to see if there aren't any spaces left (stalemate)
+    let boxEmpty = false;
+
+    // Loop through moves array
+    for (let i = 0; i < moves.length; i++)
+    {
+        if (moves[i] === "-"){
+            boxEmpty = true;
+            //can stop checking now
+            break;
+        }
+    }
+
+    // stalemate if there are no empty
+    if (!boxEmpty){
+        document.getElementById("winner").innerHTML = "Stalemate!";
+        //end game
+        game_going = false;
+    }
+}
+
+</script>
+
+</body>
+</html>
